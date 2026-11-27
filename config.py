@@ -14,10 +14,8 @@ def _bool(name, default=False):
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-doi-khi-chay-that")
 
-    # --- Cơ sở dữ liệu: MySQL 8 (utf8mb4). Không khai báo thì dùng SQLite để dev nhanh ---
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or (
-        "sqlite:///" + os.path.join(basedir, "sportzone.db")
-    )
+    # --- Cơ sở dữ liệu: MySQL 8 (utf8mb4) ---
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True, "pool_recycle": 280}
 
@@ -61,9 +59,8 @@ class Config:
     VNPAY_TMN_CODE = os.environ.get("VNPAY_TMN_CODE", "")
     VNPAY_HASH_SECRET = os.environ.get("VNPAY_HASH_SECRET", "")
     VNPAY_URL = os.environ.get("VNPAY_URL", "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html")
-    VNPAY_RETURN_URL = os.environ.get("VNPAY_RETURN_URL", "http://127.0.0.1:5000/payment/vnpay/return")
-    # Cổng thanh toán GIẢ LẬP dùng khi chưa có tài khoản VNPay sandbox (chỉ để phát triển/demo, tự tắt ở production)
-    PAYMENT_MOCK_ENABLED = _bool("PAYMENT_MOCK_ENABLED", True)
+    VNPAY_RETURN_URL = os.environ.get("VNPAY_RETURN_URL", "")
+    PAYMENT_MOCK_ENABLED = False
 
     # --- Giá trị mặc định khi seed bảng app_setting (sau đó quản trị viên chỉnh trong DB) ---
     DEFAULT_PAYMENT_TIMEOUT_MINUTES = 15        # thời gian giữ hàng đơn online
@@ -98,10 +95,6 @@ class Config:
     EXPIRE_ORDERS_INTERVAL_MINUTES = 1
 
 
-class DevelopmentConfig(Config):
-    DEBUG = True
-
-
 class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
@@ -113,6 +106,7 @@ class TestingConfig(Config):
     PAYMENT_MOCK_ENABLED = False          # bật riêng trong từng test cần cổng giả lập
     VNPAY_TMN_CODE = ""
     VNPAY_HASH_SECRET = ""
+    VNPAY_RETURN_URL = "https://test.sportzone.local/payment/vnpay/return"
 
 
 class ProductionConfig(Config):
@@ -126,19 +120,20 @@ class ProductionConfig(Config):
     def validate(cls):
         if cls.SECRET_KEY.startswith("dev-secret"):
             raise RuntimeError("Production bắt buộc đặt SECRET_KEY riêng trong biến môi trường.")
+        if not cls.SQLALCHEMY_DATABASE_URI:
+            raise RuntimeError("Production bắt buộc đặt DATABASE_URL trong biến môi trường.")
 
 
 CONFIG_MAP = {
-    "development": DevelopmentConfig,
     "testing": TestingConfig,
     "production": ProductionConfig,
-    "default": DevelopmentConfig,
+    "default": ProductionConfig,
 }
 
 
 def get_config(name=None):
     name = name or os.environ.get("FLASK_ENV", "default")
-    cfg = CONFIG_MAP.get(name, DevelopmentConfig)
+    cfg = CONFIG_MAP.get(name, ProductionConfig)
     if hasattr(cfg, "validate"):
         cfg.validate()
     return cfg

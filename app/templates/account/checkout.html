@@ -76,12 +76,23 @@
       <section class="card shadow-sm border-0 mb-3">
         <div class="card-body">
           <h2 class="h6 mb-2">4. Phương thức thanh toán</h2>
-          <div class="form-check border rounded-3 p-3 ps-5 border-warning bg-light">
-            <input class="form-check-input" type="radio" name="payment_method" id="pm-cod" value="COD" checked>
-            <label class="form-check-label w-100" for="pm-cod">
-              <strong>Thanh toán khi nhận hàng (COD)</strong>
-              <div class="small text-muted">Thanh toán bằng tiền mặt trực tiếp cho nhân viên giao hàng khi nhận kiện hàng.</div>
-            </label>
+          <div class="vstack gap-2">
+            <div class="form-check border rounded-3 p-3 ps-5 {% if method != 'VNPAY' %}border-warning bg-light{% endif %}">
+              <input class="form-check-input" type="radio" name="payment_method" id="pm-cod" value="COD" {% if method != 'VNPAY' %}checked{% endif %}>
+              <label class="form-check-label w-100" for="pm-cod">
+                <strong>{{ payment_methods.get('COD', 'Thanh toán khi nhận hàng (COD)') }}</strong>
+                <div class="small text-muted">Thanh toán bằng tiền mặt trực tiếp cho nhân viên giao hàng khi nhận kiện hàng.</div>
+              </label>
+            </div>
+            {% if online_enabled %}
+            <div class="form-check border rounded-3 p-3 ps-5 {% if method == 'VNPAY' %}border-warning bg-light{% endif %}">
+              <input class="form-check-input" type="radio" name="payment_method" id="pm-vnpay" value="VNPAY" {% if method == 'VNPAY' %}checked{% endif %}>
+              <label class="form-check-label w-100" for="pm-vnpay">
+                <strong>{{ payment_methods.get('VNPAY', 'Thanh toán trực tuyến (VNPay)') }}</strong>
+                <div class="small text-muted">Thanh toán qua cổng VNPay (QR, thẻ ATM nội địa, thẻ quốc tế Visa/Mastercard).</div>
+              </label>
+            </div>
+            {% endif %}
           </div>
         </div>
       </section>

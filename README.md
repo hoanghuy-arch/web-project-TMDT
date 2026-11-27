@@ -152,11 +152,10 @@ sportzone/
 │   └── utils/            # Decorators phân quyền, mã hóa bảo mật, formatters
 ├── data/administrative/  # Dữ liệu hành chính 34 tỉnh/thành và 3.321 phường/xã
 ├── migrations/           # Nhật ký chuyển dịch cơ sở dữ liệu Flask-Migrate
-├── scripts/              # Kịch bản nạp dữ liệu (seed_dev.py), backup.sh, restore.sh
+├── scripts/              # Kịch bản nạp dữ liệu (seed.py, import_products.py), backup.sh, restore.sh
 ├── tests/                # Bộ kiểm thử tự động 399 test cases
-├── config.py             # Cấu hình môi trường (Development, Testing, Production)
+├── config.py             # Cấu hình môi trường (Production, Testing)
 ├── docker-compose.prod.yml # Docker Compose triển khai môi trường Production VPS
-├── docker-compose.yml    # Docker Compose môi trường Local/Dev
 ├── Dockerfile.prod       # Dockerfile tối ưu cho Production (User non-root, Gunicorn)
 ├── nginx.prod.conf       # Cấu hình Nginx Production (HTTPS, Let's Encrypt, Security Headers)
 ├── locustfile.py         # Kịch bản kiểm thử tải hệ thống bằng Locust
@@ -197,39 +196,12 @@ sportzone/
 
 ---
 
-## Cài đặt môi trường phát triển
+## Chuẩn bị môi trường cấu hình
 
-### 1. Chạy với Python thuần (Local Dev)
-```powershell
-# 1. Di chuyển vào thư mục dự án
-cd c:\WEB_TMDT\sportzone
-
-# 2. Tạo và kích hoạt môi trường ảo
-python -m venv .venv
-.\.venv\Scripts\activate
-
-# 3. Cài đặt các gói thư viện
-pip install -r requirements.txt
-
-# 4. Tạo file cấu hình môi trường từ mẫu
-copy .env.example .env
-
-# 5. Cập nhật cấu trúc database (mặc định dùng SQLite cục bộ)
-flask db upgrade
-
-# 6. Nạp dữ liệu mẫu ban đầu (sản phẩm, tài khoản thử nghiệm)
-python scripts/seed_dev.py
-
-# 7. Khởi chạy máy chủ phát triển
-flask run
-```
-Truy cập: **http://127.0.0.1:5000**
-
-### 2. Chạy với Docker Compose (Dev Container)
 ```bash
-docker compose up --build -d
+cp .env.example .env
+# Chỉnh sửa .env với SECRET_KEY, MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD và các khóa API thật
 ```
-Truy cập: **http://localhost**
 
 ---
 
@@ -365,19 +337,6 @@ docker compose -f docker-compose.prod.yml restart app nginx
   1. Tách APScheduler ra container độc lập, nâng Gunicorn lên `(2 x Core CPU) + 1` workers.
   2. Bổ sung bộ nhớ đệm **Redis Cache** cho trang danh mục và trang chủ.
   3. Cân bằng tải mở rộng ngang (Horizontal Scaling) bằng nhiều container `app` phía sau Nginx.
-
----
-
-## Tài khoản demo
-
-*(Chỉ sử dụng trên môi trường thử nghiệm / Local Dev sau khi chạy `seed_dev.py`. Không áp dụng cho môi trường Production)*
-
-| Tài khoản Email | Mật khẩu mặc định | Vai trò | Chức năng kiểm thử |
-|---|---|---|---|
-| `admin@sportzone.local` | `Admin123456` | Quản trị viên (`ADMIN`) | Quản lý hệ thống, phân quyền, sản phẩm, báo cáo |
-| `staff@sportzone.local` | `Staff123456` | Nhân viên (`STAFF`) | Xử lý đơn hàng, nhập kho, duyệt đổi trả |
-| `khach1@test.com` | `Khach123456` | Khách hàng (`CUSTOMER`) | Đặt hàng, theo dõi đơn, đổi trả, đánh giá |
-| `khach2@test.com` | `Khach123456` | Khách hàng (`CUSTOMER`) | Kiểm thử tương tác nhiều người dùng |
 
 ---
 
